@@ -1,6 +1,6 @@
 #include <engine/physics/include/components2d.hpp>
 
-PhysicalProperties::PhysicalProperties(float mass, glm::vec2 half_extents, float friction, float restitution): mass(mass), inversemass(mass == 0.0f ? 0.0f : 1.0f/mass), inertia(1/3 * mass * (std::pow(half_extents.x, 2) + std::pow(half_extents.y, 2))), inverseinertia(inertia == 0.0f ? 0.0f : 1.0f/inertia), friction(friction), restitution(restitution) {}
+PhysicalProperties::PhysicalProperties(float mass, glm::vec2 half_extents, float friction, float restitution): mass(mass), inversemass(mass == 0.0f ? 0.0f : 1.0f/mass), inertia(1.0f/3.0f * mass * (std::pow(half_extents.x, 2) + std::pow(half_extents.y, 2))), inverseinertia(inertia == 0.0f ? 0.0f : 1.0f/inertia), friction(friction), restitution(restitution) {}
 
 RigidBody2D::RigidBody2D(size_t id, glm::vec2 position, PhysicalProperties properties): properties(properties), position(position), handle(id) {}
 
@@ -31,8 +31,20 @@ void RigidBody2D::ApplyImpulseAtPosition(const glm::vec2& impulseposition, const
     angularvelocity += cross2D(impulseposition - position, impulse) * properties.inverseinertia;
 }
 
-Collider2D::Collider2D(size_t id, glm::vec2 half_extents): handle(id), half_extents(half_extents) {};
+Collider2D::Collider2D(size_t id, Mesh& mesh, glm::vec2 half_extents): handle(id), half_extents(half_extents) {
+    for (auto& vertex : mesh.vertices) {
+        localpoints.emplace_back(vertex.Position);
+        points.emplace_back(vertex.Position);
+    }
+};
 
-glm::vec2 Collider2D::transformpoint(glm::vec2 point, glm::vec2 position) const {
-    return point * half_extents + position;
+void Collider2D::UpdateTransform(glm::vec2 position, float rotation) {
+    for (size_t i = 0; i<points.size(); ++i) {
+        points[i] = transformpoint(localpoints[i], position, rotation);
+    }
+}
+
+glm::vec2 Collider2D::transformpoint(glm::vec2 point, glm::vec2 position, float rotation) const {
+    glm::mat4 rot = glm::rotate(glm::mat4(1.0f), rotation, glm::vec3(0.0f, 0.0f, 1.0f));
+    return glm::vec2(rot * glm::vec4(point * half_extents, 0.0f, 1.0f)) + position;
 }

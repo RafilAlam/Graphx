@@ -7,8 +7,8 @@
         {
           "type": "transform",
           "position": {
-            "x": -200.0,
-            "y": 0.0,
+            "x": 0.0,
+            "y": 200.0,
             "z": 5.0
           },
           "half_extents": {
@@ -26,10 +26,16 @@
           "type": "rigidbody",
           "mass": 1.0,
           "friction": 0.6,
-          "restitution": 0.75
+          "restitution": 0.75,
+          "half_extents": {
+            "x": 100.0,
+            "y": 100.0,
+            "z": 0.0
+          }
         },
         {
           "type": "collider",
+          "mesh": "6f5c464a-6391-4b0b-a384-401bf9253e0c",
           "half_extents": {
             "x": 100.0,
             "y": 100.0,
@@ -44,7 +50,7 @@
         {
           "type": "transform",
           "position": {
-            "x": 200.0,
+            "x": 0.0,
             "y": 0.0,
             "z": 5.0
           },
@@ -72,6 +78,7 @@
         },
         {
           "type": "collider",
+          "mesh": "6f5c464a-6391-4b0b-a384-401bf9253e0c",
           "half_extents": {
             "x": 100.0,
             "y": 100.0,
@@ -109,6 +116,7 @@
         },
         {
           "type": "collider",
+          "mesh": "6f5c464a-6391-4b0b-a384-401bf9253e0c",
           "half_extents": {
             "x": 300.0,
             "y": 50.0,

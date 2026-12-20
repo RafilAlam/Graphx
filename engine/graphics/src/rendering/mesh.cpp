@@ -1,6 +1,8 @@
 #include <engine/graphics/include/rendering/mesh.hpp>
 #include <iostream>
 
+Mesh::Mesh(std::vector<Vertex> vertices): vertices(std::move(vertices)) {}
+
 GLuint Mesh::GetVAO() const {
     return m_vao;
 }
@@ -13,7 +15,7 @@ unsigned int Mesh::GetIndexCount() const {
     return m_indexcount;
 }
 
-StaticMesh::StaticMesh(const std::vector<Vertex>& vertexdata, const std::vector<Face>& facedata) {
+StaticMesh::StaticMesh(const std::vector<Vertex>& vertexdata, const std::vector<Face>& facedata): Mesh(vertexdata) {
     glGenVertexArrays(1, &m_vao);
     glBindVertexArray(m_vao);
 
@@ -40,7 +42,7 @@ StaticMesh::StaticMesh(const std::vector<Vertex>& vertexdata, const std::vector<
     glBindVertexArray(0);
 }
 
-DynamicMesh::DynamicMesh(const std::vector<Vertex>& vertexdata, const std::vector<Face>& facedata) {
+DynamicMesh::DynamicMesh(const std::vector<Vertex>& vertexdata, const std::vector<Face>& facedata): Mesh(vertexdata) {
     glGenVertexArrays(1, &m_vao);
     glBindVertexArray(m_vao);
 

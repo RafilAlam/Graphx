@@ -29,6 +29,7 @@ struct RigidBody2D {
     PhysicalProperties properties;
 
     glm::vec2 position{0.0f};
+    float rotation{0.0f};
     glm::vec2 linearvelocity{0.0f};
     float angularvelocity{0.0f};
     PhysicsHandle handle;
@@ -40,28 +41,12 @@ private:
     glm::vec2 m_forceaccumulator{0.0f};
 };
 
-namespace primitives {
-    enum class type {
-        Box = 0,
-        MaxTypes
-    };
-
-    constexpr std::array<glm::vec2, 4> box {
-        glm::vec2{-1.0f, -1.0f},
-        glm::vec2{1.0f, -1.0f},
-        glm::vec2{1.0f, 1.0f},
-        glm::vec2{-1.0f, 1.0f}
-    };
-
-    inline const std::array<std::span<const glm::vec2>, static_cast<size_t>(type::MaxTypes)> unitshapes {
-        std::span<const glm::vec2>{box}
-    };
-}
-
 struct Collider2D {
-    Collider2D(size_t id, glm::vec2 half_extents);
+    Collider2D(size_t id, Mesh& mesh, glm::vec2 half_extents);
+    void UpdateTransform(glm::vec2 position, float rotation);
     PhysicsHandle handle;
     glm::vec2 half_extents{1.0f};
-    primitives::type type{primitives::type::Box};
-    glm::vec2 transformpoint(glm::vec2 point, glm::vec2 position) const;
+    glm::vec2 transformpoint(glm::vec2 point, glm::vec2 position, float rotation) const;
+    std::vector<glm::vec2> localpoints;
+    std::vector<glm::vec2> points;
 };

@@ -11,6 +11,9 @@
 struct Contact {
     glm::vec2 position;
     float penetrationdepth;
+    float accumulatednormalImpulse;
+    float accumulatedtangentImpulse;
+    float velocityBias;
 };
 
 struct CollisionManifold {
@@ -29,19 +32,20 @@ class ConstraintHandler2D {
     CollisionManifold test_sat(const Collider2D& cA, const Collider2D& cB) const;
     float combine_friction(float a, float b);
     float combine_restitution(float a, float b);
-    void solve_collision(CollisionManifold manifold);
+    void solve_collision(CollisionManifold& manifold);
 public:
     ConstraintHandler2D(World& world);
-    void HandleCollisions();
+    void FindCollisions();
+    void SolveCollisions();
 };
 
 struct WorldSettings {
-    float gravity{19.81f};
+    float gravity{198.1f};
 };
 
 class World {
     void integratevelocity(RigidBody2D& rigidbody, float dt);
-    void integrateposition(RigidBody2D& rigidbody, float dt);
+    void integratetransform(RigidBody2D& rigidbody, float dt);
 public:
     World();
     WorldSettings settings;

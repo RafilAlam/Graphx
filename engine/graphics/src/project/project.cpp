@@ -45,12 +45,14 @@ Scene::Scene(AssetManager* assetmanager, std::string filepath): assetmanager(ass
                 world.rigidbodies.emplace_back(ide, ide, transforms[ide].position, properties);
                 Debug::Print("World: Entity[" + std::to_string(ide+1) + '/' + std::to_string(maxe) + ']', "RigidBody Added (" + std::to_string(idc+1) + '/' + std::to_string(maxc) + ')');
             } else if (type == "collider") {
+                Mesh* mesh = assetmanager->GetMesh(assetmanager->GetMesh(yyjson_get_str(yyjson_obj_get(component, "mesh"))));
                 yyjson_val* half_extents = yyjson_obj_get(component, "half_extents");
                 glm::vec2 sizevec{
                     static_cast<float>(yyjson_get_num(yyjson_obj_get(half_extents, "x"))),
                     static_cast<float>(yyjson_get_num(yyjson_obj_get(half_extents, "y")))
                 };
-                world.colliders.emplace_back(ide, ide, sizevec);
+                world.colliders.emplace_back(ide, ide, *mesh, sizevec);
+                Debug::Print("World: Entity[" + std::to_string(ide+1) + '/' + std::to_string(maxe) + ']', "Collider Added (" + std::to_string(idc+1) + '/' + std::to_string(maxc) + ')');
             }
         }
     }

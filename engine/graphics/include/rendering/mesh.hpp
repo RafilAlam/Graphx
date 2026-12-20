@@ -21,9 +21,11 @@ struct Vertex {
 
 class Mesh {
 public:
+    Mesh(std::vector<Vertex> vertices);
     GLuint GetVAO() const;
     GLuint GetVBO() const;
     unsigned int GetIndexCount() const;
+    std::vector<Vertex> vertices;
 protected:
     unsigned int m_indexcount;
     GLuint m_vbo;

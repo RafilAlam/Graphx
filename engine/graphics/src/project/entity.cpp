@@ -19,8 +19,8 @@ void Transform::SetRotation(glm::vec3 degrees) {
     rotation = glm::quat(glm::radians(degrees));
 }
 
-void Transform::SetRotation(glm::vec3 axis, float degrees) {
-    rotation = glm::angleAxis(glm::radians(degrees), glm::normalize(axis));
+void Transform::SetRotation(glm::vec3 axis, float radians) {
+    rotation = glm::angleAxis(radians, glm::normalize(axis));
 }
 
 void Transform::Rotate(glm::vec3 degrees) {

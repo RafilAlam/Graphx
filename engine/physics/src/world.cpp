@@ -12,17 +12,38 @@ bool ConstraintHandler2D::test_aabb(const Collider2D& cA, const Collider2D& cB) 
                    (min.y <= other.max.y && max.y >= other.min.y); 
         }
     };
+    auto getminpoint = [](const Collider2D& c) {
+        float minx{FLT_MAX};
+        float miny{FLT_MAX};
+        for (const auto& point : c.points) {
+            if (point.x < minx)
+                minx = point.x;
+            if (point.y < miny)
+                miny = point.y;
+        }
+        return glm::vec2(minx, miny);
+    };
+    auto getmaxpoint = [](const Collider2D& c) {
+        float maxx{-FLT_MAX};
+        float maxy{-FLT_MAX};
+        for (const auto& point : c.points) {
+            if (point.x > maxx)
+                maxx = point.x;
+            if (point.y > maxy)
+                maxy = point.y;
+        }
+        return glm::vec2(maxx, maxy);
+    };
 
-    const RigidBody2D& rbA = world.rigidbodies[cA.handle.id];
     projection pA{
-        .min = rbA.position - cA.half_extents,
-        .max = rbA.position + cA.half_extents
+        .min = getminpoint(cA),
+        .max = getmaxpoint(cA)
     };
 
     const RigidBody2D& rbB = world.rigidbodies[cB.handle.id];
     projection pB{
-        .min = rbB.position - cB.half_extents,
-        .max = rbB.position + cB.half_extents
+        .min = getminpoint(cB),
+        .max = getmaxpoint(cB)
     };
 
     return pA.overlap(pB);
@@ -43,9 +64,8 @@ CollisionManifold ConstraintHandler2D::test_sat(const Collider2D& cA, const Coll
     };
     struct projection {
         projection(const Collider2D& c, const RigidBody2D& b, glm::vec2 normal) {
-            auto shape = primitives::unitshapes[static_cast<size_t>(c.type)];
-            for (glm::vec2 point : shape) {
-                float dot = glm::dot(c.transformpoint(point, b.position), normal);
+            for (glm::vec2 point : c.points) {
+                float dot = glm::dot(point, normal);
                 if (dot < min)
                     min = dot;
                 if (dot > max)
@@ -58,20 +78,20 @@ CollisionManifold ConstraintHandler2D::test_sat(const Collider2D& cA, const Coll
         float min{std::numeric_limits<float>::max()};
         float max{std::numeric_limits<float>::lowest()};
     };
-    auto getIncidentEdge = [](std::span<const glm::vec2> s, const RigidBody2D& rb, const Collider2D& c, glm::vec2 referenceNormal) {
+    auto getClosestAlignedEdge = [](const Collider2D& c, glm::vec2 referenceNormal) {
         edge incident;
-        float minalign{0.0f};
-            size_t prev_idx = s.size() - 1;
-        for (size_t current_idx=0; current_idx<s.size(); ++current_idx) {
-            glm::vec2 p0 = c.transformpoint(s[current_idx], rb.position);
-            glm::vec2 p1 = c.transformpoint(s[prev_idx], rb.position);
+        float maxalign{-FLT_MAX};
+        size_t prev_idx = c.points.size() - 1;
+        for (size_t current_idx=0; current_idx<c.points.size(); ++current_idx) {
+            glm::vec2 p0 = c.points[current_idx];
+            glm::vec2 p1 = c.points[prev_idx];
             glm::vec2 normal = glm::normalize(p0 - p1);
             normal = {normal.y, -normal.x};
             
             float align = glm::dot(normal, referenceNormal);
-            if (align < minalign) {
+            if (align > maxalign) {
                 incident = {p0, p1};
-                minalign = align;
+                maxalign = align;
             }
 
             prev_idx = current_idx;
@@ -86,7 +106,7 @@ CollisionManifold ConstraintHandler2D::test_sat(const Collider2D& cA, const Coll
         if (input.count == 1) {
             float s = glm::dot(clippingedge, input.points[0]) - glm::dot(clippingedge, referencepoint);
 
-            if (s >= 0.0f) {
+            if (s <= 0.0f) {
                 return clippededge{{input.points[0]}, 1};
             }
 
@@ -122,13 +142,12 @@ CollisionManifold ConstraintHandler2D::test_sat(const Collider2D& cA, const Coll
     edge reference;
     edge incident;
 
-    auto sA = primitives::unitshapes[static_cast<size_t>(cA.type)];
-    size_t prev_idx = sA.size() - 1;
+    size_t prev_idx = cA.points.size() - 1;
 
     // Find Reference Edge in A
-    for (size_t current_idx=0; current_idx<sA.size(); ++current_idx) {
-        glm::vec2 p0 = cA.transformpoint(sA[current_idx], rbA.position);
-        glm::vec2 p1 = cA.transformpoint(sA[prev_idx], rbA.position);
+    for (size_t current_idx=0; current_idx<cA.points.size(); ++current_idx) {
+        glm::vec2 p0 = cA.points[current_idx];
+        glm::vec2 p1 = cA.points[prev_idx];
         glm::vec2 normal = glm::normalize(p0 - p1);
         normal = {normal.y, -normal.x};
         
@@ -137,7 +156,8 @@ CollisionManifold ConstraintHandler2D::test_sat(const Collider2D& cA, const Coll
         float overlap = pA.overlap(pB);
         if (overlap <= 0.0f)
             return manifold;
-        if (overlap < minoverlap) {
+        glm::vec2 collisiondir = glm::normalize(rbB.position - rbA.position);
+        if (overlap < minoverlap && glm::dot(normal, collisiondir) >= 0) {
             reference = {p0, p1};
             manifold.normal = normal;
             minoverlap = overlap;
@@ -146,13 +166,12 @@ CollisionManifold ConstraintHandler2D::test_sat(const Collider2D& cA, const Coll
         prev_idx = current_idx;
     }
 
-    auto sB = primitives::unitshapes[static_cast<size_t>(cB.type)];
-    prev_idx = sB.size() - 1;
+    prev_idx = cB.points.size() - 1;
 
     // Find Reference Edge in B
-    for (size_t current_idx=0; current_idx<sB.size(); ++current_idx) {
-        glm::vec2 p0 = cB.transformpoint(sB[current_idx], rbB.position);
-        glm::vec2 p1 = cB.transformpoint(sB[prev_idx], rbB.position);
+    for (size_t current_idx=0; current_idx<cB.points.size(); ++current_idx) {
+        glm::vec2 p0 = cB.points[current_idx];
+        glm::vec2 p1 = cB.points[prev_idx];
         glm::vec2 normal = glm::normalize(p0 - p1);
         normal = {normal.y, -normal.x};
 
@@ -161,7 +180,8 @@ CollisionManifold ConstraintHandler2D::test_sat(const Collider2D& cA, const Coll
         float overlap = pA.overlap(pB);
         if (overlap <= 0.0f)
             return manifold;
-        if (overlap < minoverlap) {
+        glm::vec2 collisiondir = glm::normalize(rbA.position - rbB.position);
+        if (overlap < minoverlap && glm::dot(normal, collisiondir) >= 0) {
             reference = {p0, p1};
             manifold.normal = normal;
             minoverlap = overlap;
@@ -171,13 +191,15 @@ CollisionManifold ConstraintHandler2D::test_sat(const Collider2D& cA, const Coll
         prev_idx = current_idx;
     }
 
+
+
     if (sAincident) {
-        incident = getIncidentEdge(sA, rbA, cA, manifold.normal);
+        incident = getClosestAlignedEdge(cA, -manifold.normal);
         manifold.reference = cB.handle;
         manifold.incident = cA.handle;
     }
     else {
-        incident = getIncidentEdge(sB, rbB, cB, manifold.normal);
+        incident = getClosestAlignedEdge(cB, -manifold.normal);
         manifold.reference = cA.handle;
         manifold.incident = cB.handle;
     }
@@ -185,8 +207,8 @@ CollisionManifold ConstraintHandler2D::test_sat(const Collider2D& cA, const Coll
     glm::vec2 refdirection = glm::normalize(reference[0] - reference[1]);
     
     // detected reference and incident points
-    DebugDrawBuffer::AddLine(reference[0], reference[1], color::red);
-    DebugDrawBuffer::AddLine(incident[0], incident[1], color::blue);
+    //DebugDrawBuffer::AddLine(reference[0], reference[1], color::red);
+    //DebugDrawBuffer::AddLine(incident[0], incident[1], color::blue);
 
     // Clipping
     clippededge clipped = {incident, 2};
@@ -214,56 +236,54 @@ float ConstraintHandler2D::combine_restitution(float a, float b) {
     return std::max(a, b);
 }
 
-void ConstraintHandler2D::solve_collision(CollisionManifold manifold) {
+// Applies collision impulses based on collision manifold
+void ConstraintHandler2D::solve_collision(CollisionManifold& manifold) {
     auto crossfv2 = [](float a, const glm::vec2& b) {
         return glm::vec2(-a * b.y, a * b.x);
     };
     auto cross2D = [](const glm::vec2& a,  const glm::vec2& b) {
         return (a.x * b.y) - (a.y * b.x);
     };
-    RigidBody2D& rbA = world.rigidbodies[manifold.reference.id];
-    RigidBody2D& rbB = world.rigidbodies[manifold.incident.id];
-    float restitution = combine_restitution(rbA.properties.restitution, rbB.properties.restitution);
-    float friction = combine_friction(rbA.properties.friction, rbB.properties.friction);
 
-    for (const auto& contact : manifold.contacts) {
-        glm::vec2 rA = contact.position - rbA.position;
-        glm::vec2 rB = contact.position - rbB.position;
+    RigidBody2D& A = world.rigidbodies[manifold.reference.id];
+    RigidBody2D& B = world.rigidbodies[manifold.incident.id];
+    glm::vec2 t = {-manifold.normal.y, manifold.normal.x};
+    float friction = combine_friction(A.properties.friction, B.properties.friction);
 
-        glm::vec2 vAcontact = rbA.linearvelocity + crossfv2(rbA.angularvelocity, rA);
-        glm::vec2 vBcontact = rbB.linearvelocity + crossfv2(rbB.angularvelocity, rB);
+    for (Contact& point : manifold.contacts) {
+        glm::vec2 rA = point.position - A.position;
+        glm::vec2 rB = point.position - B.position;
+        glm::vec2 n = manifold.normal;
 
-        glm::vec2 tangent = {-manifold.normal.y, manifold.normal.x};
+        float beta = 1.0f;
+        float gamma = 1.0f;
 
-        float vRelAlongNormal = glm::dot(vBcontact - vAcontact, manifold.normal);
-        if (vRelAlongNormal > 0.0f)
-            continue;
-
-        float normalvDelta = -(1.0f + restitution) * vRelAlongNormal;
-        float normalK = rbA.properties.inversemass + rbB.properties.inversemass 
-                  + rbA.properties.inverseinertia * std::pow(cross2D(rA, manifold.normal), 2) 
-                  + rbB.properties.inverseinertia * std::pow(cross2D(rB, manifold.normal), 2);
+        glm::vec2 vApoint = A.linearvelocity + crossfv2(A.angularvelocity, rA);
+        glm::vec2 vBpoint = B.linearvelocity + crossfv2(B.angularvelocity, rB);
+        float vRelAlongNormal = glm::dot(vBpoint - vApoint, n);
+        float normalK = A.properties.inversemass + B.properties.inversemass + pow(cross2D(rA, n), 2) * A.properties.inverseinertia + pow(cross2D(rB, n), 2) * B.properties.inverseinertia;
 
         if (normalK == 0.0f)
             continue;
 
-        float normalimpulse = std::max(0.0f, normalvDelta / normalK);
+        float deltaNormalImpulse = (-vRelAlongNormal + point.velocityBias) / normalK;
+        float oldNormalImpulse = point.accumulatednormalImpulse;
+        point.accumulatednormalImpulse = std::max(0.0f, oldNormalImpulse + deltaNormalImpulse);
+        deltaNormalImpulse = point.accumulatednormalImpulse - oldNormalImpulse;
 
-        float vRelAlongTangent = glm::dot(vBcontact - vAcontact, tangent);
-        float tangentvDelta = -vRelAlongTangent;
-        float tangentK = rbA.properties.inversemass + rbB.properties.inversemass 
-                       + rbA.properties.inverseinertia * std::pow(cross2D(rA, tangent), 2) 
-                       + rbB.properties.inverseinertia * std::pow(cross2D(rB, tangent), 2);
-        float tangentimpulse = std::max(-friction*normalimpulse, std::min(friction*normalimpulse, tangentvDelta / tangentK));
+        float vRelAlongTangent = glm::dot(vBpoint - vApoint, t);
+        float tangentK = A.properties.inversemass + B.properties.inversemass +  pow(cross2D(rA, t), 2) * A.properties.inverseinertia + pow(cross2D(rB, t), 2) * B.properties.inverseinertia;
+        float deltaTangentImpulse = -vRelAlongTangent / tangentK;
+        float oldTangentImpulse = point.accumulatedtangentImpulse;
+        point.accumulatedtangentImpulse = std::max(-friction*point.accumulatednormalImpulse, std::min(friction*point.accumulatednormalImpulse, oldTangentImpulse + deltaTangentImpulse));
+        deltaTangentImpulse = point.accumulatedtangentImpulse - oldTangentImpulse;
 
-        glm::vec2 impulse = normalimpulse * manifold.normal + tangentimpulse * tangent;
-
-        rbA.ApplyImpulseAtPosition(contact.position, -impulse);
-        rbB.ApplyImpulseAtPosition(contact.position, impulse);
+        A.ApplyImpulseAtPosition(point.position, deltaNormalImpulse * -n + deltaTangentImpulse * -t);
+        B.ApplyImpulseAtPosition(point.position, deltaNormalImpulse * n + deltaTangentImpulse * t);
     }
 }
 
-void ConstraintHandler2D::HandleCollisions() {
+void ConstraintHandler2D::FindCollisions() {
     manifolds.clear();
     for (size_t i=0; i<world.colliders.dense.size(); ++i) {
         for (size_t j=i+1; j<world.colliders.dense.size(); ++j) {
@@ -271,15 +291,38 @@ void ConstraintHandler2D::HandleCollisions() {
                 continue;
             CollisionManifold manifold = test_sat(world.colliders.dense[i], world.colliders.dense[j]);
             if (manifold.colliding) {
-                DebugDrawBuffer::AddPoint(manifold.contacts[0].position, color::yellow);
-                DebugDrawBuffer::AddPoint(manifold.contacts[1].position, color::yellow);
+                for (const auto& point : manifold.contacts) {
+                    DebugDrawBuffer::AddPoint(point.position, color::yellow);
+                }
+                
+                RigidBody2D& A = world.rigidbodies[manifold.reference.id];
+                RigidBody2D& B = world.rigidbodies[manifold.incident.id];
+                glm::vec2 n = manifold.normal;
+                float e = combine_restitution(A.properties.restitution, B.properties.restitution);
+
+                for (Contact& point : manifold.contacts) {
+                    glm::vec2 rA = point.position - A.position;
+                    glm::vec2 rB = point.position - B.position;
+                    float vrel = glm::dot(B.linearvelocity - A.linearvelocity, n)
+                               + B.angularvelocity * (rB.x * n.y - rB.y * n.x)
+                               - A.angularvelocity * (rA.x * n.y - rA.y * n.x);
+
+                    //point.accumulatednormalImpulse = 0.0f;
+                    //point.accumulatedtangentImpulse = 0.0f;
+                    point.velocityBias = (vrel < -0.5f) ? (-e * vrel) : 0.0f;
+                }
+
                 manifolds.emplace_back(std::move(manifold));
             }
         }
     }
+}
 
-    for (const auto& manifold : manifolds) {
-        solve_collision(manifold);
+void ConstraintHandler2D::SolveCollisions() {
+    for (int i=0; i<8; ++i) {
+        for (auto& manifold : manifolds) {
+            solve_collision(manifold);
+        }
     }
 }
 
@@ -292,11 +335,12 @@ void World::integratevelocity(RigidBody2D& rigidbody, float dt) {
     rigidbody.linearvelocity += rigidbody.m_forceaccumulator * rigidbody.properties.inversemass * dt;
     rigidbody.m_forceaccumulator = glm::vec2(0.0f);
 }
-void World::integrateposition(RigidBody2D& rigidbody, float dt) {
+void World::integratetransform(RigidBody2D& rigidbody, float dt) {
     if (rigidbody.properties.mass <= 0)
         return;
 
     rigidbody.position += rigidbody.linearvelocity * dt;
+    rigidbody.rotation += rigidbody.angularvelocity * dt;
 }
 
 void World::Simulate(float dt) {
@@ -307,8 +351,9 @@ void World::Simulate(float dt) {
         integratevelocity(rigidbody, dt);
         rigidbody.linearvelocity -= glm::vec2{0.0f, settings.gravity} * dt;
     }
-    constrainthandler.HandleCollisions();
+    constrainthandler.FindCollisions();
+    constrainthandler.SolveCollisions();
     for (auto& rigidbody : rigidbodies.dense) {
-        integrateposition(rigidbody, dt);
+        integratetransform(rigidbody, dt);
     }
 }

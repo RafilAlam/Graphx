@@ -15,10 +15,13 @@ void PhysicsLayer::OnUpdate() {
     app.lastFrame = app.currentFrame;
     for (auto& scene : app.GetProject().scenes) {
         scene.world.Simulate(scene.physicstimestep);
-        for (auto& rigidbody : scene.world.rigidbodies.dense) {
+        for (size_t i=0; i<scene.world.rigidbodies.dense.size(); ++i) {
+            RigidBody2D& rigidbody = scene.world.rigidbodies.dense[i];
+            Collider2D& collider = scene.world.colliders.dense[i];
             Transform& transform = scene.transforms[rigidbody.handle.id];
             transform.position = glm::vec3{rigidbody.position, transform.position.z};
-            DebugDrawBuffer::AddArrow(rigidbody.position, rigidbody.linearvelocity, color::blue);
+            transform.SetRotation(glm::vec3(0.0f, 0.0f, 1.0f), rigidbody.rotation);
+            collider.UpdateTransform(rigidbody.position, rigidbody.rotation);
         }
     }
 }
