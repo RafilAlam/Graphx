@@ -15,9 +15,8 @@ void Renderer::Draw(AssetManager& assetmanager, const Mesh& mesh, const Material
     modelmat *= glm::mat4_cast(transform.rotation);
     modelmat = glm::scale(modelmat, transform.scale);
 
-    glm::mat4 viewmat = glm::mat4(1.0f);
-
-    glm::mat4 projectionmat = glm::orthoLH(-300.0f, 300.0f, -300.0f, 300.0f, 0.1f, 100.0f);
+    glm::mat4 viewmat = glm::lookAtLH(glm::vec3(0, 0, 0), glm::vec3(0, 0, 1), glm::vec3(0, 1, 0));
+    glm::mat4 projectionmat = glm::orthoLH(-5.0f, 5.0f, -5.0f, 5.0f, 0.1f, 100.0f);
 
     m_objectbuffer.Upload(ObjectBufferData{.Transform = projectionmat * viewmat * modelmat});
     m_materialbuffer.Upload(MateriaBufferData{.Color = material.basecolor});
@@ -68,8 +67,8 @@ void Renderer::draw_debug_lines() {
 void Renderer::DrawDebug() {
     glUseProgram(DebugDrawBuffer::m_coreshader.GetProgram());
 
-    glm::mat4 view = glm::mat4(1.0f);
-    glm::mat4 projection = glm::orthoLH(-300.0f, 300.0f, -300.0f, 300.0f, 0.1f, 100.0f);
+    glm::mat4 view = glm::lookAtLH(glm::vec3(0, 0, 0), glm::vec3(0, 0, 1), glm::vec3(0, 1, 0));
+    glm::mat4 projection = glm::orthoLH(-5.0f, 5.0f, -5.0f, 5.0f, 0.1f, 100.0f);
 
     int transformLocation = glGetUniformLocation(DebugDrawBuffer::m_coreshader.GetProgram(), "Transform");
     glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(projection * view));

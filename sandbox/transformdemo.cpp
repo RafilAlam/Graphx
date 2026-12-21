@@ -21,7 +21,7 @@ int main() {
         }
         else if (key == Key::F && action == KeyAction::Release) {
             Debug::Print("TransformDemo", "F Released!");
-            bodyA.linearvelocity.x += 50;
+            bodyA.linearvelocity.x += 1;
         }
     });
 

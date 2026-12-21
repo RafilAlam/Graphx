@@ -11,9 +11,16 @@ uniform ObjectData {
     mat4 Transform;
 };
 
+mat4 testmat = mat4(
+    1, 0, 0, 0,
+    0, 1, 0, 0,
+    0, 0, 1, 0,
+    0, 0, 0, 1
+);
+
 void main()
 {
-    gl_Position = Transform * vec4(aPos, 1.0);
+    gl_Position = testmat * Transform * vec4(aPos, 1.0);
     Normal = aNormal;
     UV = aUV;
 }

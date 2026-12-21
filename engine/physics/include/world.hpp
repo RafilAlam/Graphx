@@ -40,7 +40,7 @@ public:
 };
 
 struct WorldSettings {
-    float gravity{198.1f};
+    float gravity{9.81f};
 };
 
 class World {
