@@ -1,16 +1,12 @@
 #include <core/include/app.hpp>
 #include <graphics/include/rendering/debugdrawbuffer.hpp>
 
-PhysicsLayer::PhysicsLayer(App& app): app(app) {}
-
-void PhysicsLayer::OnAttach() {
+void physics_start(App& app) {
     app.lastFrame = app.GetTime();
     app.currentFrame;
 }
-void PhysicsLayer::OnDetach() {}
 
-// Simulates Physics & Updates Positions
-void PhysicsLayer::OnUpdate() {
+void physics_step(App& app) {
     app.currentFrame = app.GetTime();
     app.lastFrame = app.currentFrame;
     for (auto& scene : app.GetProject().scenes) {
@@ -26,12 +22,10 @@ void PhysicsLayer::OnUpdate() {
     }
 }
 
-RenderingLayer::RenderingLayer(App& app): app(app) {}
-void RenderingLayer::OnAttach() {
+void render_start(App& app) {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 }
-void RenderingLayer::OnDetach() {}
-void RenderingLayer::OnUpdate() {
+void render_step(App& app) {
     glClear(GL_COLOR_BUFFER_BIT);
     if (app.GetProject().GetActiveScene().rendering) {
         Renderer& renderer = app.GetRenderer();
@@ -57,54 +51,55 @@ void RenderingLayer::OnUpdate() {
     app.shouldclose = app.GetWindow().ShouldClose();
 }
 
-LayerStack::LayerStack(size_t numLayers) {
-    m_layers.reserve(numLayers);
+void EventScheduler::OnRender(EventCallback callback) {
+    onrender.emplace_back(callback);
 }
 
-void LayerStack::Clear() {
-    for (auto& layer : m_layers)
-        layer->OnDetach();
+void EventScheduler::OnPhysics(EventCallback callback) {
+    onphysics.emplace_back(callback);
 }
 
-void LayerStack::Update() {
-    for (auto& layer : m_layers)
-        layer->OnUpdate();
+void EventScheduler::Step(App& app) {
+    physics_step(app);
+    for (auto& callback : onphysics)
+        callback();
+    render_step(app);
+    for (auto& callback : onrender)
+        callback();
 }
 
 App::App(AppConfig config, std::string projectname)
  : m_window(Window(config.WindowWidth, config.WindowHeight, config.WindowTitle)),
    m_startTime(std::chrono::steady_clock::now()),
-   m_project(&m_assetmanager, projectname),
-   m_layerstack(1)
+   m_project(&m_assetmanager, projectname)
 {
     Input::RegisterWindow(m_window.GetHandle());
+    physics_start(*this);
+    render_start(*this);
     DebugDrawBuffer::init();
-    m_layerstack.PushLayer<PhysicsLayer>(*this);
-    m_layerstack.PushLayer<RenderingLayer>(*this);
 }
 
 App::App(AppConfig config)
  : m_window(Window(config.WindowWidth, config.WindowHeight, config.WindowTitle)),
    m_startTime(std::chrono::steady_clock::now()),
-   m_project(&m_assetmanager),
-   m_layerstack(1)
+   m_project(&m_assetmanager)
 {
     Input::RegisterWindow(m_window.GetHandle());
+    physics_start(*this);
+    render_start(*this);
     DebugDrawBuffer::init();
-    m_layerstack.PushLayer<PhysicsLayer>(*this);
-    m_layerstack.PushLayer<RenderingLayer>(*this);
 }
 
 void App::Shutdown() {
     Debug::Print("App", "Closing...");
-    m_layerstack.Clear();
+    //m_layerstack.Clear();
     Debug::Print("App", "Closed.");
 }
 
 void App::Run() {
     Debug::Print("App", "Running!");
     while(!shouldclose)
-        m_layerstack.Update();
+        m_scheduler.Step(*this);
     Shutdown();
 }
 
@@ -127,6 +122,10 @@ Renderer& App::GetRenderer() {
 
 AssetManager& App::GetAssetManager() {
     return m_assetmanager;
+}
+
+EventScheduler& App::GetEventScheduler() {
+    return m_scheduler;
 }
 
 Window& App::GetWindow() {

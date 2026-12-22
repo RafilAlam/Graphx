@@ -10,6 +10,7 @@
 #include <graphics/include/rendering/shader.hpp>
 #include <graphics/include/rendering/mesh.hpp>
 #include <filesystem>
+#include <functional>
 #include <vector>
 #include <memory>
 #include <chrono>
@@ -24,15 +25,6 @@ public:
     virtual void OnUpdate() = 0;
 };
 
-class PhysicsLayer : public Layer {
-    App& app;
-public:
-    PhysicsLayer(App& app);
-    void OnAttach() override;
-    void OnDetach() override;
-    void OnUpdate() override;
-};
-
 struct CameraInputState {
     inline static bool moveforward{false};
     inline static bool moveleft{false};
@@ -40,27 +32,15 @@ struct CameraInputState {
     inline static bool movebackward{false};
 };
 
-class RenderingLayer : public Layer {
-    App& app;
-public:
-    RenderingLayer(App& app);
-    void OnAttach() override;
-    void OnDetach() override;
-    void OnUpdate() override;
-};
+using EventCallback = std::function<void()>;
 
-class LayerStack {
-    std::vector<std::unique_ptr<Layer>> m_layers;
+class EventScheduler {
+    std::vector<EventCallback> onrender;
+    std::vector<EventCallback> onphysics;
 public:
-    LayerStack(size_t numLayers);
-    template<typename T, typename... Args>
-    void PushLayer(Args&&... args) {
-        static_assert(std::is_base_of_v<Layer, T>, "Class must inherit from Layer");
-        std::unique_ptr<Layer>& layer = m_layers.emplace_back(std::make_unique<T>(std::forward<Args>(args)...));
-        layer->OnAttach();
-    }
-    void Clear();
-    void Update();
+    void OnRender(EventCallback);
+    void OnPhysics(EventCallback);
+    void Step(App& app);
 };
 
 struct AppConfig {
@@ -73,10 +53,11 @@ class App {
     Window m_window;
     Renderer m_renderer;
     AssetManager m_assetmanager;
-    LayerStack m_layerstack;
+    EventScheduler m_scheduler;
     Project m_project;
     std::chrono::steady_clock::time_point m_startTime;
 public:
+    App() = delete;
     App(AppConfig config, std::string projectname);
     App(AppConfig config);
     void Shutdown();
@@ -86,6 +67,7 @@ public:
     Project& GetProject();
     Renderer& GetRenderer();
     AssetManager& GetAssetManager();
+    EventScheduler& GetEventScheduler();
     Window& GetWindow();
     float GetTime();
     float lastFrame{0.0f};

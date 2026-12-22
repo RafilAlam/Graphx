@@ -8,6 +8,7 @@ App app({
     .WindowTitle = "TransformDemo"
 }, "project");
 
+auto& scheduler = app.GetEventScheduler();
 auto& activescene = app.GetProject().GetActiveScene();
 auto& camera = activescene.cameras[activescene.activecamera];
 auto& rigidbodies = activescene.world.rigidbodies;
