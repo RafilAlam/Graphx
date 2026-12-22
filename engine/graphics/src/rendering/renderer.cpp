@@ -5,7 +5,7 @@ Renderer::Renderer()
    m_objectbuffer(sizeof(ObjectBufferData), 1)
 {}
 
-void Renderer::Draw(AssetManager& assetmanager, const Mesh& mesh, const Material& material, const Transform& transform) {
+void Renderer::Draw(AssetManager& assetmanager, const Mesh& mesh, const Material& material, const Transform& transform, const Camera& camera, const Transform& camtransform) {
     const Shader& shader = *assetmanager.GetShader(material.shaderhandle);
 
     glUseProgram(shader.GetProgram());
@@ -15,8 +15,10 @@ void Renderer::Draw(AssetManager& assetmanager, const Mesh& mesh, const Material
     modelmat *= glm::mat4_cast(transform.rotation);
     modelmat = glm::scale(modelmat, transform.scale);
 
-    glm::mat4 viewmat = glm::lookAtLH(glm::vec3(0, 0, 0), glm::vec3(0, 0, 1), glm::vec3(0, 1, 0));
-    glm::mat4 projectionmat = glm::orthoLH(-5.0f, 5.0f, -5.0f, 5.0f, 0.1f, 100.0f);
+    glm::vec3 up = camtransform.rotation * glm::vec3(0.0f, 1.0f, 0.0f);
+    glm::mat4 viewmat = glm::lookAtLH(camtransform.position, camera.lookat, up);
+    float viewboundary = 5.0 * camera.zoom;
+    glm::mat4 projectionmat = glm::orthoLH(-viewboundary, viewboundary, -viewboundary, viewboundary, 0.1f, 100.0f);
 
     m_objectbuffer.Upload(ObjectBufferData{.Transform = projectionmat * viewmat * modelmat});
     m_materialbuffer.Upload(MateriaBufferData{.Color = material.basecolor});
@@ -30,14 +32,16 @@ void Renderer::Draw(AssetManager& assetmanager, const Mesh& mesh, const Material
 }
 
 void Renderer::Draw(Scene& scene, AssetManager& assetmanager) {
+    Camera& camera = scene.cameras[scene.activecamera];
+    Transform& camtransform = scene.transforms[scene.activecamera];
     for (auto& transform : scene.transforms.dense) {
-        MeshRenderer& meshrenderer = scene.meshrenderers[transform.handle.id];
-        Mesh* mesh = assetmanager.GetMesh(meshrenderer.meshhandle);
-        Material* material = assetmanager.GetMaterial(meshrenderer.materialhandle);
-        if (mesh && material)
-            Draw(assetmanager, *mesh, *material, transform);
-        else {
-            Debug::Error("Mesh and/or Material corrupt!");
+        Mesh* mesh;
+        Material* material;
+        if (scene.meshrenderers.contains(transform.handle.id)) {
+            MeshRenderer& meshrenderer = scene.meshrenderers[transform.handle.id];
+            Mesh* mesh = assetmanager.GetMesh(meshrenderer.meshhandle);
+            Material* material = assetmanager.GetMaterial(meshrenderer.materialhandle);
+            Draw(assetmanager, *mesh, *material, transform, camera, camtransform);
         }
     }
 }

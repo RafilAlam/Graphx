@@ -38,10 +38,12 @@ public:
         }
     }
 
+    sparseset<Camera> cameras;
     sparseset<Transform> transforms;
     sparseset<MeshRenderer> meshrenderers;
     AssetManager* assetmanager;
     World world;
+    uint32_t activecamera{0};
     bool activescene{false};
     bool simulatephysics{true};
     bool rendering{true};

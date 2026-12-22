@@ -22,11 +22,16 @@ struct Transform {
     glm::quat rotation{1.0f, 0.0f, 0.0f, 0.0f};
     glm::vec3 scale{1.0f};
 
-    Transform(uint32_t id, yyjson_val* position, yyjson_val* half_extents);
+    Transform(uint32_t id, yyjson_val* position, yyjson_val* rotation, yyjson_val* half_extents);
     EntityHandle handle;
     void SetRotation(glm::vec3 degrees);
     void SetRotation(glm::vec3 axis, float degrees);
     void Rotate(glm::vec3 degrees);
     void Rotate(glm::vec3 axis, float degrees);
     glm::vec3 PointToWorldSpace(glm::vec3 localpoint);
+};
+
+struct Camera {
+    glm::vec3 lookat{0.0f};
+    float zoom{1.0f};
 };

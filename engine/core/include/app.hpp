@@ -33,6 +33,13 @@ public:
     void OnUpdate() override;
 };
 
+struct CameraInputState {
+    inline static bool moveforward{false};
+    inline static bool moveleft{false};
+    inline static bool moveright{false};
+    inline static bool movebackward{false};
+};
+
 class RenderingLayer : public Layer {
     App& app;
 public:

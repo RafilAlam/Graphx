@@ -35,6 +35,19 @@ void RenderingLayer::OnUpdate() {
     glClear(GL_COLOR_BUFFER_BIT);
     if (app.GetProject().GetActiveScene().rendering) {
         Renderer& renderer = app.GetRenderer();
+        Scene& activescene = app.GetProject().GetActiveScene();
+
+        float movefactor = 0.01f;
+        activescene.transforms[activescene.activecamera].position.y += CameraInputState::moveforward * movefactor;
+        activescene.transforms[activescene.activecamera].position.y += CameraInputState::movebackward * -movefactor;
+        activescene.transforms[activescene.activecamera].position.x += CameraInputState::moveright * movefactor;
+        activescene.transforms[activescene.activecamera].position.x += CameraInputState::moveleft * -movefactor;
+
+        activescene.cameras[activescene.activecamera].lookat.y += CameraInputState::moveforward * movefactor;
+        activescene.cameras[activescene.activecamera].lookat.y += CameraInputState::movebackward * -movefactor;
+        activescene.cameras[activescene.activecamera].lookat.x += CameraInputState::moveright * movefactor;
+        activescene.cameras[activescene.activecamera].lookat.x += CameraInputState::moveleft * -movefactor;
+
         renderer.Draw(app.GetProject().GetActiveScene(), app.GetAssetManager());
         renderer.DrawDebug();
         app.GetWindow().SwapBuffers();

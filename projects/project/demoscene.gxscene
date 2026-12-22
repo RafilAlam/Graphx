@@ -1,7 +1,39 @@
 {
   "activescene": true,
   "entities": [
-    {   
+    {
+      "name": "Camera",
+      "components": [
+        {
+          "type": "camera",
+          "lookat": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "zoom": 1.0
+        },
+        {
+          "type": "transform",
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "half_extents": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      ]
+    },
+    { 
       "name": "RectangleA",
       "components": [
         {
@@ -10,6 +42,11 @@
             "x": 0.0,
             "y": 2.0,
             "z": 1.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "half_extents": {
             "x": 1.0,
@@ -54,6 +91,11 @@
             "y": 0.0,
             "z": 1.0
           },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
           "half_extents": {
             "x": 1.0,
             "y": 1.0,
@@ -96,6 +138,11 @@
             "x": 0.0,
             "y": -2.0,
             "z": 1.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "half_extents": {
             "x": 3.0,

@@ -23,7 +23,7 @@ struct ObjectBufferData {
 class Renderer {
 public:
     Renderer();
-    void Draw(AssetManager& assetmanager, const Mesh& mesh, const Material& material, const Transform& transform);
+    void Draw(AssetManager& assetmanager, const Mesh& mesh, const Material& material, const Transform& transform, const Camera& camera, const Transform& camtransform);
     void Draw(Scene& scene, AssetManager& assetmanager);
     void DrawDebug();
 private:

@@ -24,14 +24,24 @@ Scene::Scene(AssetManager* assetmanager, std::string filepath): assetmanager(ass
             std::string_view type = yyjson_get_str(yyjson_obj_get(component, "type"));
             if (type == "transform") {
                 yyjson_val* position = yyjson_obj_get(component, "position");
+                yyjson_val* rotation = yyjson_obj_get(component, "rotation");
                 yyjson_val* half_extents = yyjson_obj_get(component, "half_extents");
-                transforms.emplace_back(ide, ide, position, half_extents);
+                transforms.emplace_back(ide, ide, position, rotation, half_extents);
                 Debug::Print("Scene: Entity[" + std::to_string(ide+1) + '/' + std::to_string(maxe) + ']', "Transform Added (" + std::to_string(idc+1) + '/' + std::to_string(maxc) + ')');
             } else if (type == "meshrenderer") {
                 AssetHandle meshhandle = assetmanager->GetMesh(yyjson_get_str(yyjson_obj_get(component, "mesh")));
                 AssetHandle materialhandle = assetmanager->GetMaterial(yyjson_get_str(yyjson_obj_get(component, "material")));
                 meshrenderers.emplace_back(ide, meshhandle, materialhandle);
                 Debug::Print("Scene: Entity[" + std::to_string(ide+1) + '/' + std::to_string(maxe) + ']', "MeshRenderer Added (" + std::to_string(idc+1) + '/' + std::to_string(maxc) + ')');
+            } else if (type == "camera") {
+                yyjson_val* look_at = yyjson_obj_get(component, "lookat");
+                glm::vec3 lookat{
+                    static_cast<float>(yyjson_get_num(yyjson_obj_get(look_at, "x"))),
+                    static_cast<float>(yyjson_get_num(yyjson_obj_get(look_at, "y"))),
+                    static_cast<float>(yyjson_get_num(yyjson_obj_get(look_at, "z")))
+                };
+                float zoom = static_cast<float>(yyjson_get_num(yyjson_obj_get(component, "zoom")));
+                cameras.emplace_back(ide, lookat, zoom);
             } else if (type == "rigidbody") {
                 float mass = static_cast<float>(yyjson_get_num(yyjson_obj_get(component, "mass")));
                 float friction = static_cast<float>(yyjson_get_num(yyjson_obj_get(component, "friction")));
