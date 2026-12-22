@@ -1,15 +1,12 @@
-#include <engine/core/include/app.hpp>
-#include <engine/core/include/input.hpp>
-#include <cmath>
-#include <iostream>
+#include <core/include/app.hpp>
+#include <core/include/input.hpp>
+#include <physics/include/components2d.hpp>
 
 App app({
     .WindowWidth = 500,
     .WindowHeight = 500,
     .WindowTitle = "TransformDemo"
 }, "project");
-
-//bool fPressed{false};
 
 auto& activescene = app.GetProject().GetActiveScene();
 auto& camera = activescene.cameras[activescene.activecamera];

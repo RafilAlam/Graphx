@@ -1,4 +1,4 @@
-#include <engine/core/include/input.hpp>
+#include <core/include/input.hpp>
 
 namespace Input {
     void RegisterWindow(GLFWwindow* window) {

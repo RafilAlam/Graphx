@@ -1,4 +1,4 @@
-#include <engine/graphics/include/project/entity.hpp>
+#include <graphics/include/project/entity.hpp>
 
 MeshRenderer::MeshRenderer(AssetHandle meshhandle, AssetHandle materialhandle)
 : meshhandle(meshhandle), 

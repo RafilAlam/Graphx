@@ -1,4 +1,4 @@
-#include <engine/graphics/include/rendering/texture.hpp>
+#include <graphics/include/rendering/texture.hpp>
 
 Texture::Texture(const char* textureimage) {
     glGenTextures(1, &m_handle);

@@ -1,4 +1,4 @@
-#include <engine/graphics/include/rendering/assetmanager.hpp>
+#include <graphics/include/rendering/assetmanager.hpp>
 
 UUID::UUID(const char* uuid) {
     auto parsed = UUIDv4::UUID::fromStrFactory(uuid);

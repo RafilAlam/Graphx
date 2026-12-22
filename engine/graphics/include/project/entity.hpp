@@ -1,8 +1,8 @@
 #pragma once
 
-#include <engine/graphics/include/rendering/material.hpp>
-#include <engine/graphics/include/rendering/mesh.hpp>
-#include <engine/graphics/include/rendering/shader.hpp>
+#include <graphics/include/rendering/material.hpp>
+#include <graphics/include/rendering/mesh.hpp>
+#include <graphics/include/rendering/shader.hpp>
 #include <yyjson.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>

@@ -1,14 +1,14 @@
 #pragma once
 
-#include <engine/core/include/window.hpp>
-#include <engine/core/include/input.hpp>
-#include <engine/core/include/debug.hpp>
-#include <engine/graphics/include/project/project.hpp>
-#include <engine/graphics/include/project/entity.hpp>
-#include <engine/graphics/include/rendering/assetmanager.hpp>
-#include <engine/graphics/include/rendering/renderer.hpp>
-#include <engine/graphics/include/rendering/shader.hpp>
-#include <engine/graphics/include/rendering/mesh.hpp>
+#include <core/include/window.hpp>
+#include <core/include/input.hpp>
+#include <core/include/debug.hpp>
+#include <graphics/include/project/project.hpp>
+#include <graphics/include/project/entity.hpp>
+#include <graphics/include/rendering/assetmanager.hpp>
+#include <graphics/include/rendering/renderer.hpp>
+#include <graphics/include/rendering/shader.hpp>
+#include <graphics/include/rendering/mesh.hpp>
 #include <filesystem>
 #include <vector>
 #include <memory>
@@ -78,6 +78,7 @@ class App {
     std::chrono::steady_clock::time_point m_startTime;
 public:
     App(AppConfig config, std::string projectname);
+    App(AppConfig config);
     void Shutdown();
     void Run();
     int GetInput(int keycode);

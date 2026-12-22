@@ -1,4 +1,4 @@
-#include <engine/core/include/utils.hpp>
+#include <core/include/utils.hpp>
 
 std::string LoadTextFile(std::string path) {
     std::ifstream file(path);

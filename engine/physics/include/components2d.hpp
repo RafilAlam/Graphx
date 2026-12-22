@@ -1,8 +1,8 @@
 #pragma once
 
 #include <glm/glm.hpp>
-#include <engine/core/include/debug.hpp>
-#include <engine/graphics/include/rendering/debugdrawbuffer.hpp>
+#include <core/include/debug.hpp>
+#include <graphics/include/rendering/debugdrawbuffer.hpp>
 #include <span>
 // Defines components that make up an entity
 

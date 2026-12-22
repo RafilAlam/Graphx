@@ -1,4 +1,4 @@
-#include <editor/include/editor.hpp>
+#include <editor.hpp>
 
 App app({
     .WindowWidth = 500,

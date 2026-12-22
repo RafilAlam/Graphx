@@ -1,8 +1,8 @@
 #pragma once
 
 #include <vector>
-#include <engine/graphics/include/rendering/shader.hpp>
-#include <engine/graphics/include/rendering/mesh.hpp>
+#include <graphics/include/rendering/shader.hpp>
+#include <graphics/include/rendering/mesh.hpp>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>

@@ -1,4 +1,4 @@
-#include <engine/graphics/include/project/project.hpp>
+#include <graphics/include/project/project.hpp>
 
 namespace fs = std::filesystem;
 
@@ -73,6 +73,8 @@ void Scene::Update(float deltaTime) {}
 Project::Project(AssetManager* assetmanager, std::string projectname): assetmanager(assetmanager) {
     LoadProject(projectname);
 }
+
+Project::Project(AssetManager* assetmanager): assetmanager(assetmanager) {}
 
 Scene& Project::GetActiveScene() {
     return scenes.at(activescene);

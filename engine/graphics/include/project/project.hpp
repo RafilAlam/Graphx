@@ -1,10 +1,10 @@
 #pragma once
 
-#include <engine/graphics/include/project/entity.hpp>
-#include <engine/graphics/include/rendering/assetmanager.hpp>
-#include <engine/core/include/utils.hpp>
-#include <engine/physics/include/world.hpp>
-#include <engine/core/include/sparseset.hpp>
+#include <graphics/include/project/entity.hpp>
+#include <graphics/include/rendering/assetmanager.hpp>
+#include <core/include/utils.hpp>
+#include <physics/include/world.hpp>
+#include <core/include/sparseset.hpp>
 #include <filesystem>
 #include <memory>
 #include <deque>
@@ -56,6 +56,7 @@ public:
 class Project {
 public:
     Project(AssetManager* assetmanager, std::string projectname);
+    Project(AssetManager* assetmanager);
     Scene& GetActiveScene();
     void LoadProject(std::string projectname);
     void AddScene(std::string filepath);

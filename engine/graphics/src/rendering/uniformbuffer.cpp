@@ -1,4 +1,4 @@
-#include <engine/graphics/include/rendering/uniformbuffer.hpp>
+#include <graphics/include/rendering/uniformbuffer.hpp>
 
 UniformBuffer::UniformBuffer(size_t size, uint32_t binding) {
     glGenBuffers(1, &m_handle);

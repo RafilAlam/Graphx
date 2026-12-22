@@ -1,4 +1,4 @@
-#include <engine/core/include/debug.hpp>
+#include <core/include/debug.hpp>
 
 namespace Debug {
 

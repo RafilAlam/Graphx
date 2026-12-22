@@ -1,5 +1,5 @@
-#include <engine/core/include/app.hpp>
-#include <engine/graphics/include/rendering/debugdrawbuffer.hpp>
+#include <core/include/app.hpp>
+#include <graphics/include/rendering/debugdrawbuffer.hpp>
 
 PhysicsLayer::PhysicsLayer(App& app): app(app) {}
 
@@ -75,6 +75,18 @@ App::App(AppConfig config, std::string projectname)
  : m_window(Window(config.WindowWidth, config.WindowHeight, config.WindowTitle)),
    m_startTime(std::chrono::steady_clock::now()),
    m_project(&m_assetmanager, projectname),
+   m_layerstack(1)
+{
+    Input::RegisterWindow(m_window.GetHandle());
+    DebugDrawBuffer::init();
+    m_layerstack.PushLayer<PhysicsLayer>(*this);
+    m_layerstack.PushLayer<RenderingLayer>(*this);
+}
+
+App::App(AppConfig config)
+ : m_window(Window(config.WindowWidth, config.WindowHeight, config.WindowTitle)),
+   m_startTime(std::chrono::steady_clock::now()),
+   m_project(&m_assetmanager),
    m_layerstack(1)
 {
     Input::RegisterWindow(m_window.GetHandle());

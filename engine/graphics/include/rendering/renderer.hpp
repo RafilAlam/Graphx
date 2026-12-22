@@ -1,12 +1,12 @@
 #pragma once
 
 #include <deque>
-#include <engine/graphics/include/project/project.hpp>
-#include <engine/graphics/include/project/entity.hpp>
-#include <engine/graphics/include/rendering/uniformbuffer.hpp>
-#include <engine/graphics/include/rendering/mesh.hpp>
-#include <engine/graphics/include/rendering/debugdrawbuffer.hpp>
-#include <engine/core/include/debug.hpp>
+#include <graphics/include/project/project.hpp>
+#include <graphics/include/project/entity.hpp>
+#include <graphics/include/rendering/uniformbuffer.hpp>
+#include <graphics/include/rendering/mesh.hpp>
+#include <graphics/include/rendering/debugdrawbuffer.hpp>
+#include <core/include/debug.hpp>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>

@@ -1,8 +1,8 @@
 #pragma once
 
 #include <glad.h>
-#include <engine/core/include/debug.hpp>
-#include <engine/core/include/utils.hpp>
+#include <core/include/debug.hpp>
+#include <core/include/utils.hpp>
 #include <GLFW/glfw3.h>
 #include <string>
 

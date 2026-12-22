@@ -1,4 +1,4 @@
-#include <engine/graphics/include/rendering/mesh.hpp>
+#include <graphics/include/rendering/mesh.hpp>
 #include <iostream>
 
 Mesh::Mesh(std::vector<Vertex> vertices): vertices(std::move(vertices)) {}

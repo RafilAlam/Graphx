@@ -1,12 +1,12 @@
 #pragma once
 
-#include <engine/core/include/common.hpp>
-#include <engine/core/include/utils.hpp>
-#include <engine/graphics/include/rendering/material.hpp>
-#include <engine/graphics/include/rendering/shader.hpp>
-#include <engine/graphics/include/rendering/mesh.hpp>
-#include <engine/graphics/include/rendering/texture.hpp>
-#include <engine/graphics/include/project/entity.hpp>
+#include <core/include/common.hpp>
+#include <core/include/utils.hpp>
+#include <graphics/include/rendering/material.hpp>
+#include <graphics/include/rendering/shader.hpp>
+#include <graphics/include/rendering/mesh.hpp>
+#include <graphics/include/rendering/texture.hpp>
+#include <graphics/include/project/entity.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>

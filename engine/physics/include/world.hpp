@@ -1,8 +1,8 @@
 #pragma once
 
-#include <engine/physics/include/components2d.hpp>
-#include <engine/core/include/debug.hpp>
-#include <engine/core/include/sparseset.hpp>
+#include <physics/include/components2d.hpp>
+#include <core/include/debug.hpp>
+#include <core/include/sparseset.hpp>
 #include <iostream>
 #include <vector>
 

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <engine/core/include/common.hpp>
-#include <engine/graphics/include/rendering/shader.hpp>
-#include <engine/graphics/include/rendering/texture.hpp>
+#include <core/include/common.hpp>
+#include <graphics/include/rendering/shader.hpp>
+#include <graphics/include/rendering/texture.hpp>
 #include <glm/glm.hpp>
 
 class Material  {

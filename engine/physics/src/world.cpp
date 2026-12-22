@@ -1,5 +1,5 @@
-#include <engine/physics/include/world.hpp>
-#include <engine/graphics/include/rendering/debugdrawbuffer.hpp>
+#include <physics/include/world.hpp>
+#include <graphics/include/rendering/debugdrawbuffer.hpp>
 
 ConstraintHandler2D::ConstraintHandler2D(World& world): world(world) {}
 
